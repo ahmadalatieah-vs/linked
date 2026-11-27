@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duda - Smooth Parallax Scroll Layout</title>
+    <!-- خطوط Google المطابقة للتصميم الأصلي: Cinzel للعناوين الرفيعة الكلاسيكية و Noto Sans للنصوص -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --dark: #242423;
+            /* عدّل ألوان الشرائح من هنا مباشرة حسب ألوانك */
+            --bg-intro: #0055FF;
+            --bg-slide-1: #d7c5c5;
+            --bg-slide-2: #d1d8e0;
+            --bg-slide-3: #d5d8ce;
+            --bg-slide-4: #dcd3c9;
+            --bg-slide-5: #cfd8dc;
+        }
+
+        html {
+            box-sizing: border-box;
+        }
+
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+
+        html, body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-intro);
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 14px;
+            color: var(--dark);
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* ================= القسم الافتتاحي (INTRO) ================= */
+        .intro {
+            position: relative;
+            min-height: 100vh;
+            background-color: #0055FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2.5rem 4rem;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .intro {
+                padding: 6rem 5rem 4rem;
+            }
+        }
+
+        .intro__content {
+            position: relative;
+            z-index: 3;
+            max-width: 540px;
+            text-align: center;
+        }
+
+        /* العنوان الضخم DUDA في المنتصف باللون #FFE600 */
+        .intro__title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(4.2rem, 11vw, 9.5rem);
+            font-weight: 400;
+            margin: 0 0 1.8rem 0;
+            line-height: 0.95;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            color: #FFE600;
+            overflow: hidden;
+        }
+
+        .intro__title .char {
+            display: inline-block;
+            color: #FFE600;
+            will-change: transform, opacity;
+        }
+
+        .intro__txt {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: #FFFFFF;
+            opacity: 0.95;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* صورة الشخصية المدمجة داخل الشريحة الأولى فقط */
+        .intro__artwork {
+            position: absolute;
+            right: 5%;
+            bottom: 7%;
+            width: clamp(120px, 22vw, 290px);
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            object-position: center;
+            z-index: 2;
+            pointer-events: none;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+        }
+
+        @media (max-width: 767px) {
+            .intro__artwork {
+                right: 1.25rem;
+                bottom: 1.75rem;
+                width: clamp(96px, 28vw, 145px);
+            }
+        }
+
+        /* ================= أقسام المعرض (SLIDES) المتداخلة ================= */
+        .slide {
+            position: relative;
+            min-height: 100vh;
+            display: grid;
+            /* على الموبايل: العمود الأيسر يأخذ 82% والعمود الأيمن 18% ليظهر تداخل الألوان والصور مثل لقطات الشاشة */
+            grid-template-columns: 82% 18%;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .slide {
+                grid-template-columns: 50% 50%;
+            }
+        }
+
+        /* تداخل الألوان الخلفية للشرائح */
+        .slide--1 { background-color: var(--bg-intro); }
+        .slide--1 .col--1 { background-color: var(--bg-slide-1); }
+
+        .slide--2 { background-color: #ffffff; }
+        .slide--2 .col--1 { background-color: var(--bg-slide-2); }
+
+        .slide--3 { background-color: var(--bg-slide-1); }
+        .slide--3 .col--1 { background-color: var(--bg-slide-3); }
+
+        .slide--4 { background-color: var(--bg-slide-2); }
+        .slide--4 .col--1 { background-color: var(--bg-slide-4); }
+
+        .slide--5 { background-color: var(--bg-slide-3); }
+        .slide--5 .col--1 { background-color: var(--bg-slide-5); }
+
+        /* شريحة لون صافي كاملة (بدون تقسيم عمود ثاني) */
+        .slide--solid {
+            grid-template-columns: 100%;
+        }
+        .slide--solid .col--1 {
+            background-color: transparent;
+        }
+
+        /* العمود النصي (الأيسر) */
+        .col--1 {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6rem 2rem 4rem 2.5rem;
+            z-index: 3;
+            transition: background-color 0.6s ease;
+        }
+
+        @media (min-width: 768px) {
+            .col--1 {
+                padding: 6rem 5rem 6rem 14%;
+            }
+        }
+
+        .col__content-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3.2rem, 6.5vw, 6.2rem);
+            font-weight: 400;
+            line-height: 0.98;
+            margin: 0 0 2rem 0;
+            text-transform: uppercase;
+            color: var(--dark);
+            will-change: transform, opacity;
+        }
+
+        .col__content-title .line {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 4px;
+        }
+
+        .col__content-title .char {
+            display: inline-block;
+            will-change: transform, opacity;
+        }
+
+        .col__content-txt {
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: var(--dark);
+            opacity: 0.85;
+            max-width: 280px;
+            margin: 0 0 3.5rem 2.2rem;
+        }
+
+        @media (min-width: 768px) {
+            .col__content-txt {
+                margin-left: 4.5rem;
+                max-width: 310px;
+            }
+        }
+
+        /* زر الدائرة والخط المميز في أسفل القسم كما في الصورة (—O) */
+        .slide__scroll-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 85px;
+            height: 54px;
+            align-self: flex-end;
+            margin-right: 0.5rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        @media (min-width: 768px) {
+            .slide__scroll-link {
+                align-self: flex-start;
+                margin-left: 4.5rem;
+            }
+        }
+
+        .slide__scroll-line {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 56px;
+            height: 1.5px;
+            background-color: var(--dark);
+            transform: translateY(-50%);
+            transform-origin: left center;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide__scroll-circle {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(36, 36, 35, 0.65);
+            border-radius: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease;
+        }
+
+        .slide__scroll-link:hover .slide__scroll-line {
+            transform: translateY(-50%) scaleX(1.25);
+        }
+
+        .slide__scroll-link:hover .slide__scroll-circle {
+            transform: translateY(-50%) scale(1.1);
+            border-color: var(--dark);
+        }
+
+        /* العمود الصوري (الأيمن) */
+        .col--2 {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .col__image-wrap {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .col__image-wrap img {
+            width: 100%;
+            height: 125%;
+            object-fit: cover;
+            object-position: center;
+            position: absolute;
+            top: -12.5%;
+            left: 0;
+            will-change: transform;
+            filter: saturate(1.08) contrast(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="smooth-wrapper">
+        <div class="stage" id="smooth-content">
+            <!-- القسم الافتتاحي (Slide 0) -->
+            <section class="intro slide--0" id="slide-0">
+                <div class="intro__content">
+                    <h1 class="intro__title">DUDA</h1>
+                    <p class="intro__txt">Duda is going from strength to strength. Whether it’s in the prestigious gallery in the new World Trade Centre in New York or at an international art fair in Chicago or Hong Kong, people recognize the original response to life in Duda’s work, and go away feeling animated and energized by his vibrant creations.</p>
+                </div>
+                <img class="intro__artwork"
+                     src="https://raw.githubusercontent.com/ahmadalatieah-vs/linked/refs/heads/main/5788574497567871229.jpg"
+                     onerror="this.onerror=null; this.src='https://placehold.co/600x750/0055FF/FFE600?text=DUDA';"
+                     alt="Visual Identity Artwork" />
+            </section>
+
+            <!-- الشريحة 1: شريحة لون متداخلة -->
+            <section class="slide slide--1" id="slide-1">
+                <div class="col col--1">
+                    <div class="col__content">
+                        <h2 class="col__content-title">MONO<br>NO. 1</h2>
+                        <p class="col__content-txt">Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Etiam porta sem malesuada magna mollis euismod.</p>
+                    </div>
+                    <a href="#slide-2" class="slide__scroll-link" aria-label="Next slide">
+                        <span class="slide__scroll-line"></span>
+                        <span class="slide__scroll-circle"></span>
+                    </a>
+                </div>
+                <div class="col col--2"></div>
+            </section>
+
+            <!-- الشريحة 2: شريحة لون متداخلة -->
+            <section class="slide slide--2" id="slide-2">
+                <div class="col col--1">
+                    <div class="col__content">
+                        <h2 class="col__content-title">LOOK<br>NO. 2</h2>
+                        <p class="col__content-txt">Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Etiam porta sem malesuada magna mollis euismod.</p>
+                    </div>
+                    <a href="#slide-3" class="slide__scroll-link" aria-label="Next slide">
+                        <span class="slide__scroll-line"></span>
+                        <span class="slide__scroll-circle"></span>
+                    </a>
+                </div>
+                <div class="col col--2"></div>
+            </section>
+
+            <!-- الشريحة 3: شريحة لون متداخلة -->
+            <section class="slide slide--3" id="slide-3">
+                <div class="col col--1">
+                    <div class="col__content">
+                        <h2 class="col__content-title">ZIMBA<br>NO. 3</h2>
+                        <p class="col__content-txt">Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Etiam porta sem malesuada magna mollis euismod.</p>
+                    </div>
+                    <a href="#slide-4" class="slide__scroll-link" aria-label="Next slide">
+                        <span class="slide__scroll-line"></span>
+                        <span class="slide__scroll-circle"></span>
+                    </a>
+                </div>
+                <div class="col col--2"></div>
+            </section>
+
+            <!-- الشريحة 4: شريحة لون صافي كاملة -->
+            <section class="slide slide--4 slide--solid" id="slide-4">
+                <div class="col col--1">
+                    <div class="col__content">
+                        <h2 class="col__content-title">JADE<br>NO. 4</h2>
+                        <p class="col__content-txt">Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Etiam porta sem malesuada magna mollis euismod.</p>
+                    </div>
+                    <a href="#slide-0" class="slide__scroll-link" aria-label="Back to top">
+                        <span class="slide__scroll-line"></span>
+                        <span class="slide__scroll-circle"></span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- مكتبات GSAP و ScrollTrigger و Lenis للتمرير السلس -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                gsap.registerPlugin(ScrollTrigger);
+
+                const select = e => document.querySelector(e);
+                const selectAll = e => document.querySelectorAll(e);
+
+                // 1. تهيئة التمرير السلس (بديل ScrollSmoother)
+                const lenis = new Lenis({
+                    duration: 1.4,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smoothWheel: true,
+                    smoothTouch: true
+                });
+
+                lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time) => {
+                    lenis.raf(time * 1000);
+                });
+                gsap.ticker.lagSmoothing(0);
+
+                // 2. دالة تقسيم العناوين إلى أسطر وحروف (بديل SplitText)
+                function splitTextElements(selector) {
+                    const elements = selectAll(selector);
+                    elements.forEach(el => {
+                        const lines = el.innerHTML.split(/<br\s*\/?>/i);
+                        el.innerHTML = lines.map(lineText => {
+                            const chars = lineText.trim().split('').map(char => {
+                                if (char === ' ') return '<span class="char">&nbsp;</span>';
+                                return `<span class="char">${char}</span>`;
+                            }).join('');
+                            return `<span class="line">${chars}</span>`;
+                        }).join('');
+                    });
+                }
+
+                splitTextElements('.intro__title');
+                splitTextElements('.col__content-title');
+
+                // 3. حركة دخول المقدمة (DUDA)
+                const introChars = selectAll('.intro__title .char');
+                gsap.from(introChars, {
+                    yPercent: 110,
+                    opacity: 0,
+                    duration: 1.1,
+                    stagger: 0.08,
+                    ease: "power4.out",
+                    delay: 0.15
+                });
+
+                gsap.from('.intro__txt', {
+                    y: 35,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power3.out",
+                    delay: 0.45
+                });
+
+                // 4. تحرك حروف عنوان المقدمة للأعلى بشكل متموج عند التمرير للأسفل
+                gsap.to('.intro__title .char', {
+                    yPercent: -120,
+                    opacity: 0,
+                    stagger: 0.04,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: '.intro',
+                        start: "top top",
+                        end: "bottom top",
+                        scrub: true
+                    }
+                });
+
+                // حركة خفيفة لصورة الشخصية داخل الشريحة الأولى مع مغادرتها
+                gsap.to('.intro__artwork', {
+                    yPercent: -18,
+                    opacity: 0.2,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: '.intro',
+                        start: "top top",
+                        end: "bottom top",
+                        scrub: true
+                    }
+                });
+
+                // 5. حركات الأقسام (MONO NO. 1, LOOK NO. 2, ...) وحركة الحروف الدقيقة عند الدخول والمغادرة
+                const slides = selectAll('.slide');
+                slides.forEach((slide) => {
+                    const chars = slide.querySelectorAll('.col__content-title .char');
+                    const txt = slide.querySelector('.col__content-txt');
+                    const link = slide.querySelector('.slide__scroll-link');
+                    const img = slide.querySelector('.col__image-wrap img');
+
+                    // حركة صعود الحروف بتتابع موجي عند الوصول للشريحة
+                    gsap.fromTo(chars, 
+                        { yPercent: 115, opacity: 0 },
+                        {
+                            yPercent: 0,
+                            opacity: 1,
+                            duration: 0.9,
+                            stagger: 0.035,
+                            ease: "power3.out",
+                            scrollTrigger: {
+                                trigger: slide,
+                                start: "top 75%",
+                                toggleActions: "play none none reverse"
+                            }
+                        }
+                    );
+
+                    // حركة صعود وتلاشي الحروف حرفاً بحرف عند انتهاء السكرول من القسم
+                    gsap.to(chars, {
+                        yPercent: -120,
+                        opacity: 0,
+                        stagger: 0.025,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: slide,
+                            start: "center top",
+                            end: "bottom top",
+                            scrub: true
+                        }
+                    });
+
+                    // حركة الفقرة النصية والزر الدائري
+                    gsap.from([txt, link], {
+                        y: 30,
+                        opacity: 0,
+                        duration: 0.85,
+                        stagger: 0.15,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: slide,
+                            start: "top 70%",
+                            toggleActions: "play none none reverse"
+                        }
+                    });
+
+                    // حركة Parallax للوحة الفنية داخل العمود الأيمن
+                    if (img) {
+                        gsap.fromTo(img,
+                            { yPercent: -10 },
+                            {
+                                yPercent: 10,
+                                ease: "none",
+                                scrollTrigger: {
+                                    trigger: slide,
+                                    start: "top bottom",
+                                    end: "bottom top",
+                                    scrub: true
+                                }
+                            }
+                        );
+                    }
+                });
+
+                // 6. التنقل السلس عند الضغط على الأزرار الدائرية أو الهيدر
+                const allLinks = selectAll('.slide__scroll-link, .slide__scroll-link-nav');
+                allLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        const targetId = link.getAttribute('href');
+                        if (targetId && targetId.startsWith('#')) {
+                            e.preventDefault();
+                            const targetEl = select(targetId);
+                            if (targetEl) {
+                                lenis.scrollTo(targetEl, { duration: 1.4 });
+                            }
+                        }
+                    });
+                });
+
+            } catch (err) {
+                console.error("Error running Duda animations:", err);
+            }
+        });
+    </script>
+</body>
+</html>
